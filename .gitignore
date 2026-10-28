@@ -1,0 +1,4 @@
+build/
+*.pdf
+*.txt
+.DS_Store

@@ -5,10 +5,34 @@
 #include "scifi.h"
 #include <csignal>
 #include <iostream>
-#include <signal.h>
 #include <stdexcept>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
+#include <signal.h>
+#endif
 
 static volatile std::sig_atomic_t interrupted = 0;
+
+static void onInterrupt(int) { interrupted = 1; }
+
+// Ctrl+C не убивает процесс сразу, а лишь прерывает ожидание ввода: программа выходит из меню
+// обычным путём, и деструкторы освобождают память.
+static void setupConsole() {
+#ifdef _WIN32
+    // Строки в исходниках в UTF-8, а консоль Windows по умолчанию в CP866 — без этого вместо кириллицы мусор.
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+    // В Windows чтение из консоли по Ctrl+C прерывается само, достаточно обычного обработчика.
+    std::signal(SIGINT, onInterrupt);
+#else
+    // std::signal в macOS ставит SA_RESTART, и getline продолжил бы ждать ввода; sigaction без этого флага — нет.
+    struct sigaction sa = {};
+    sa.sa_handler = onInterrupt;
+    sigaction(SIGINT, &sa, nullptr);
+#endif
+}
 
 static Base* create() {
     switch (readInt("Тип: 1 — поэт, 2 — романист, 3 — фантаст: ")) {
@@ -20,12 +44,7 @@ static Base* create() {
 }
 
 int main() {
-    // Ctrl+C не убивает процесс сразу, а лишь прерывает ожидание ввода: программа выходит из меню
-    // обычным путём, и деструкторы освобождают память. Без SA_RESTART getline не перезапускается.
-    struct sigaction sa = {};
-    sa.sa_handler = [](int) { interrupted = 1; };
-    sigaction(SIGINT, &sa, nullptr);
-
+    setupConsole();
     Keeper keeper;
     while (!interrupted) {
         std::cout << "\n=== Печатное издание (записей: " << keeper.size() << ") ===\n"

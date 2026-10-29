@@ -1,4 +1,5 @@
 #include "keeper.h"
+#include "io.h"
 #include "novelist.h"
 #include "poet.h"
 #include "scifi.h"
@@ -30,7 +31,7 @@ Keeper::Keeper(const std::string& path) : Keeper() {
     try {
         for (std::string type; std::getline(in, type);) {
             ++record;
-            *this += make(type);
+            *this += make(trim(type));
             items[count - 1]->load(in);
         }
     } catch (const std::exception& e) {

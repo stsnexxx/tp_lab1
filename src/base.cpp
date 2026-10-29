@@ -2,7 +2,6 @@
 #include "io.h"
 #include <algorithm>
 #include <iostream>
-#include <ranges>
 #include <stdexcept>
 
 Base::Base() : fio("Неизвестно") {
@@ -44,10 +43,14 @@ std::string Base::getWorks() const {
 }
 
 void Base::setWorks(const std::string& list) {
-    auto* items = new std::string[std::ranges::count(list, ';') + 1];
+    auto* items = new std::string[std::count(list.begin(), list.end(), ';') + 1];
     int n = 0;
-    for (auto part : std::views::split(list, ';'))
-        if (auto work = trim(std::string_view(part)); !work.empty()) items[n++] = std::move(work);
+    for (std::string_view rest = list;;) {
+        auto pos = rest.find(';');
+        if (auto work = trim(rest.substr(0, pos)); !work.empty()) items[n++] = std::move(work);
+        if (pos == rest.npos) break;
+        rest.remove_prefix(pos + 1);
+    }
     if (n == 0) {
         delete[] items;
         throw std::invalid_argument("Нужно указать хотя бы одно произведение");

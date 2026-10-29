@@ -2,3 +2,8 @@ build/
 *.pdf
 *.txt
 .DS_Store
+.vs/
+out/
+!CMakeLists.txt
+id_ed25519
+id_ed25519.pub

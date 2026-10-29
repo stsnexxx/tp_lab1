@@ -36,7 +36,8 @@ bool toBool(const std::string& s) {
 std::string readField(std::istream& in) {
     std::string line;
     if (!std::getline(in, line)) throw std::runtime_error("неожиданный конец данных");
-    return line;
+    // Файл, сохранённый в Windows, на Linux и macOS читается с '\r' в конце каждой строки.
+    return trim(line);
 }
 
 std::string trim(std::string_view s) {

@@ -1,7 +1,6 @@
 CXX      = c++
-# Самый свежий стандарт, который знает компилятор: C++26, иначе C++23
-STD      = $(shell echo | $(CXX) -std=c++26 -x c++ -fsyntax-only - 2>/dev/null && echo c++26 || echo c++23)
-CXXFLAGS = -std=$(STD) -Wall -Wextra -pedantic -O2
+# C++17 есть в любом компиляторе последних лет, в том числе в MinGW и Visual Studio
+CXXFLAGS = -std=c++17 -Wall -Wextra -pedantic -O2
 SRC     := $(wildcard src/*.cpp)
 BIN     := build/publication
 

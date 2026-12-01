@@ -96,6 +96,8 @@ void Keeper::save(const std::string& path) const {
         out << items[i]->type() << '\n';
         items[i]->save(out);
     }
+    out.close();
+    if (!out) throw std::runtime_error("Не удалось завершить запись в файл: " + path);
 }
 
 // Сначала читаем во временный объект: при ошибке в файле текущие данные не теряются.
